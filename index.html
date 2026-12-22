@@ -112,7 +112,7 @@ body {
 
 		<script src="index.js"></script>
 		<script type="text/plain" id="game-start">
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":44312336,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46084276,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -241,13 +241,13 @@ const engine = new Engine(GODOT_CONFIG);
 	const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 	const open = (key, data) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12));
 	const use = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-	const works = async (key) => { try { await open(key, bytes('6HGTQ2Av37IrgODvJqlnsGo7WFkoqSEGM7W3VQmj')); return true; } catch (e) { return false; } };
+	const works = async (key) => { try { await open(key, bytes('N69XU1hDvw3EYCRYJymVoEMURMQe6zno7Y6gZLXs')); return true; } catch (e) { return false; } };
 	async function play(key) {
 		form.querySelectorAll('label,input,button').forEach((e) => { e.hidden = true; e.style.display = 'none'; });
 		note.textContent = 'Downloading the game...';
 		const reply = await fetch('game.bin', { cache: 'no-cache' });
 		if (!reply.ok) throw new Error('download');
-		const all = new Uint8Array(44312364), reader = reply.body.getReader();
+		const all = new Uint8Array(46084304), reader = reply.body.getReader();
 		let at = 0;
 		for (;;) {
 			const { done, value } = await reader.read();
