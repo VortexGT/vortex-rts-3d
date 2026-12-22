@@ -112,7 +112,7 @@ body {
 
 		<script src="index.js"></script>
 		<script type="text/plain" id="game-start">
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46088532,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46176400,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -241,14 +241,14 @@ const engine = new Engine(GODOT_CONFIG);
 	const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 	const open = (key, data) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12));
 	const use = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-	const works = async (key) => { try { await open(key, bytes('CMTecwTs1xAL5xJiiadDVclp21I+EEoLstWADV4o')); return true; } catch (e) { return false; } };
+	const works = async (key) => { try { await open(key, bytes('+TmjABQICr9qMJ52eC/UDg+Gsgzl3d2Sg70fjJSS')); return true; } catch (e) { return false; } };
 	async function play(key) {
 		form.querySelectorAll('label,input,button').forEach((e) => { e.hidden = true; e.style.display = 'none'; });
 		note.textContent = 'Downloading the game...';
 		const reply = await fetch('game.bin', { cache: 'no-cache' });
 		if (!reply.ok) throw new Error('download');
 		// size from the server, not baked in: a phone may still hold the last version of this page for a few minutes
-		let all = new Uint8Array(Number(reply.headers.get('Content-Length')) || 46088560);
+		let all = new Uint8Array(Number(reply.headers.get('Content-Length')) || 46176428);
 		const reader = reply.body.getReader();
 		let at = 0;
 		for (;;) {
