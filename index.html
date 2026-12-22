@@ -241,21 +241,25 @@ const engine = new Engine(GODOT_CONFIG);
 	const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 	const open = (key, data) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12));
 	const use = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-	const works = async (key) => { try { await open(key, bytes('NLdVEUtQTpaBOBrbNfaAsQ1m1ZdZbCIruu8/nYEZ')); return true; } catch (e) { return false; } };
+	const works = async (key) => { try { await open(key, bytes('cmIr2z28JgITh1fgDqCeS5JfxcW7dJiwIKQWJxDl')); return true; } catch (e) { return false; } };
 	async function play(key) {
 		form.querySelectorAll('label,input,button').forEach((e) => { e.hidden = true; e.style.display = 'none'; });
 		note.textContent = 'Downloading the game...';
 		const reply = await fetch('game.bin', { cache: 'no-cache' });
 		if (!reply.ok) throw new Error('download');
-		const all = new Uint8Array(46084432), reader = reply.body.getReader();
+		// size from the server, not baked in: a phone may still hold the last version of this page for a few minutes
+		let all = new Uint8Array(Number(reply.headers.get('Content-Length')) || 46084432);
+		const reader = reply.body.getReader();
 		let at = 0;
 		for (;;) {
 			const { done, value } = await reader.read();
 			if (done) break;
+			if (at + value.length > all.length) { const more = new Uint8Array(Math.max(at + value.length, Math.floor(all.length * 1.2))); more.set(all.subarray(0, at)); all = more; }
 			all.set(value, at); at += value.length;
 			note.textContent = 'Downloading the game... ' + Math.floor(at / all.length * 100) + '%';
 		}
-		let game = await open(key, all);
+		let game;
+		try { game = await open(key, all.subarray(0, at)); } catch (e) { throw new Error('newer'); }
 		const real = window.fetch;
 		window.fetch = (url, o) => {   // hand the unlocked file to the engine in place of index.pck
 			if (game && String(url.url || url).split('?')[0].endsWith('index.pck')) { const r = new Response(game); game = null; return Promise.resolve(r); }
@@ -266,7 +270,9 @@ const engine = new Engine(GODOT_CONFIG);
 		s.textContent = document.getElementById('game-start').textContent;
 		document.body.appendChild(s);
 	}
-	const go = (key) => play(key).catch(() => { note.textContent = 'The game did not download fully. Check your connection and reload the page.'; });
+	const go = (key) => play(key).catch((err) => { note.textContent = err && err.message === 'newer'
+		? 'The game was just updated. Wait a few minutes, then reload the page.'
+		: 'The game did not download fully. Check your connection and reload the page.'; });
 	form.addEventListener('submit', async (e) => {
 		e.preventDefault();
 		if (button.disabled) return;
