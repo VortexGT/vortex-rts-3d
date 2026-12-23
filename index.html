@@ -241,7 +241,7 @@ const engine = new Engine(GODOT_CONFIG);
 	const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 	const open = (key, data) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12));
 	const use = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-	const works = async (key) => { try { await open(key, bytes('wTsCD+qGt5huVP6neBsnLPEXWtEnSR+kWrr/XVAz')); return true; } catch (e) { return false; } };
+	const works = async (key) => { try { await open(key, bytes('E7CwjQsCunfer9Y3BTUJY8Ueq0CzeCHev5s+mNI+')); return true; } catch (e) { return false; } };
 	async function play(key) {
 		form.querySelectorAll('label,input,button').forEach((e) => { e.hidden = true; e.style.display = 'none'; });
 		note.textContent = 'Downloading the game...';
